@@ -35,6 +35,8 @@ const ALL: { href: string; label: string; icon: keyof typeof ICON; perms: Perm[]
   { href: "/admin/account", label: "My account", icon: "account", perms: null },
 ];
 
+const group = (h: string) => (["/admin/team", "/admin/automation", "/admin/connections"].includes(h) ? "Admin" : ["/admin/projects", "/admin/clients", "/admin/invoices"].includes(h) ? "Delivery" : h === "/admin/account" ? "Account" : "Workspace");
+
 function Icon({ d }: { d: string }) {
   return <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={d} /></svg>;
 }
@@ -50,19 +52,38 @@ export default function AdminNav({ user }: { user: { name: string; title: string
 
   return (
     <>
-      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-line bg-bg p-5 lg:flex">
-        <Link href="/admin" className="px-2 text-2xl font-bold tracking-tight">oonava<span className="text-accent">.</span></Link>
-        <p className="px-2 text-xs text-muted">{user.name} · {user.title || "Team"}</p>
-        <nav className="mt-8 space-y-1 overflow-y-auto" aria-label="Admin">
-          {items.map((i) => (
-            <Link key={i.href} href={i.href} className={`flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition-colors ${active(i.href) ? "bg-fg text-bg" : "hover:bg-surface"}`}>
-              <Icon d={ICON[i.icon]} />{i.label}
-            </Link>
-          ))}
+      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col p-4 lg:flex">
+        <div className="flex items-center gap-3 rounded-2xl bg-bg p-3 shadow-[0_1px_2px_rgba(3,3,15,.05)]">
+          <span className="grid h-9 w-9 place-items-center rounded-xl bg-fg text-lg font-bold leading-none text-bg">o<span className="text-accent">.</span></span>
+          <div className="min-w-0"><p className="font-semibold leading-tight">Oonava</p><p className="truncate text-xs text-muted">Team workspace</p></div>
+        </div>
+        <nav className="mt-5 flex-1 space-y-5 overflow-y-auto" aria-label="Admin">
+          {(["Workspace", "Delivery", "Admin"] as const).map((g) => {
+            const list = items.filter((i) => group(i.href) === g);
+            if (!list.length) return null;
+            return (
+              <div key={g}>
+                <p className="px-3 pb-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-muted">{g}</p>
+                <div className="space-y-0.5">
+                  {list.map((i) => (
+                    <Link key={i.href} href={i.href} className={`flex items-center gap-3 rounded-xl px-3 py-2 text-[15px] transition-colors ${active(i.href) ? "bg-bg font-semibold shadow-[0_1px_3px_rgba(3,3,15,.1)]" : "text-[#3d4047] hover:bg-bg/60"}`}>
+                      <span className={active(i.href) ? "text-accent-strong" : "text-muted"}><Icon d={ICON[i.icon]} /></span>{i.label}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
         </nav>
-        <div className="mt-auto space-y-1 pt-4 text-sm">
-          <Link href="/" className="block rounded-xl px-3 py-2 text-muted hover:bg-surface">View website ↗</Link>
-          <form action={logout}><button className="w-full rounded-xl px-3 py-2 text-left text-muted hover:bg-surface">Sign out</button></form>
+        <div className="mt-4 space-y-1 text-sm">
+          <Link href="/admin/account" className={`flex items-center gap-3 rounded-2xl p-2.5 ${active("/admin/account") ? "bg-bg shadow-[0_1px_3px_rgba(3,3,15,.1)]" : "hover:bg-bg/60"}`}>
+            <span className="grid h-8 w-8 place-items-center rounded-full bg-[#dff0ff] text-xs font-bold text-[#0b5a9c]">{user.name.split(" ").map((w) => w[0]).slice(0, 2).join("")}</span>
+            <span className="min-w-0"><span className="block truncate font-semibold">{user.name}</span><span className="block truncate text-xs text-muted">{user.title || "Team"}</span></span>
+          </Link>
+          <div className="flex gap-1">
+            <Link href="/" className="flex-1 rounded-xl px-3 py-2 text-muted hover:bg-bg/60">Website ↗</Link>
+            <form action={logout}><button className="rounded-xl px-3 py-2 text-muted hover:bg-bg/60">Sign out</button></form>
+          </div>
         </div>
       </aside>
 

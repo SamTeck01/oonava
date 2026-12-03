@@ -11,7 +11,7 @@ export function ScoreBadge({ score }: { score: string }) {
 
 export function Panel({ title, children, action, className = "" }: { title?: string; children: React.ReactNode; action?: React.ReactNode; className?: string }) {
   return (
-    <section className={`min-w-0 rounded-[20px] border border-line bg-bg p-5 md:p-6 ${className}`}>
+    <section className={`min-w-0 rounded-[22px] bg-bg p-5 shadow-[0_1px_2px_rgba(3,3,15,.04),0_14px_34px_-18px_rgba(3,3,15,.18)] md:p-6 ${className}`}>
       {(title || action) && <div className="mb-4 flex items-center justify-between gap-3"><h2 className="font-semibold">{title}</h2>{action}</div>}
       {children}
     </section>

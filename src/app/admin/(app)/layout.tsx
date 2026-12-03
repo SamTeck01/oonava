@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 export default async function AdminLayout({ children }: { children: ReactNode }) {
   const u = await requireUser();
   return (
-    <div className="min-h-dvh bg-surface lg:flex">
+    <div className="min-h-dvh bg-[#eceef1] lg:flex">
       <AdminNav user={{ name: u.name, title: u.title, permissions: u.permissions }} />
       <div className="min-w-0 flex-1 pb-24 lg:pb-0">
         {(!teamDbEnabled() || isDemo()) && (
@@ -28,7 +28,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
             {can(u, "admin") ? <Link href="/admin/connections" className="ml-2 inline-flex rounded-full bg-[#0b5a9c] px-3 py-0.5 text-xs font-semibold text-white">Connect Airtable →</Link> : " Ask an admin to connect Airtable."}
           </div>
         )}
-        <div className="mx-auto max-w-6xl px-4 py-6 md:px-8 md:py-10">{children}</div>
+        <div className="mx-auto max-w-6xl px-4 py-6 md:px-8 md:py-8">{children}</div>
       </div>
     </div>
   );
