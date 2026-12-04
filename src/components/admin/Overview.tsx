@@ -1,4 +1,3 @@
-import Link from "next/link";
 
 // Building blocks for the Today overview: dot-matrix chart, activity strips and status pills.
 
@@ -30,7 +29,7 @@ export function DotChart({ buckets, series, nowLabel }: { buckets: Bucket[]; ser
               ? <line x1={x} x2={x} y1={H - 30} y2={H - 26} stroke="#c9ccd1" strokeWidth="1.5" />
               : dots.length === 0
                 ? <circle cx={x} cy={H - 28} r={r * 0.55} fill="#d9dce1" />
-                : dots.map((d, k) => <circle key={k} cx={x} cy={H - 28 - k * step} r={r} fill={d.color} />)}
+                : dots.map((d, k) => <circle key={k} className="dot-pop" style={{ ["--d" as string]: `${0.25 + i * 0.035 + k * 0.03}s` }} cx={x} cy={H - 28 - k * step} r={r} fill={d.color} />)}
             {(buckets.length <= 8 || i % Math.ceil(buckets.length / 8) === 0) && <text x={x} y={H - 6} textAnchor="middle" fontSize="10" fill="#9a9fa5" fontFamily="ui-monospace, monospace">{b.label}</text>}
           </g>
         );
@@ -39,9 +38,9 @@ export function DotChart({ buckets, series, nowLabel }: { buckets: Bucket[]; ser
         const x = pad + colW * nowIdx + colW / 2;
         return (
           <g>
-            <line x1={x} x2={x} y1={22} y2={H - 22} stroke="#03030f" strokeDasharray="3 4" strokeWidth="1" />
+            <line className="draw-line" x1={x} x2={x} y1={22} y2={H - 22} stroke="#03030f" strokeWidth="1" />
             <rect x={x - 34} y={4} width="68" height="18" rx="9" fill="#03030f" />
-            <circle cx={x - 23} cy={13} r="3" fill="#26a0f8" />
+            <circle className="now-pulse" cx={x - 23} cy={13} r="3" fill="#26a0f8" />
             <text x={x + 4} y={17} textAnchor="middle" fontSize="10" fill="#fff" fontFamily="ui-monospace, monospace">{nowLabel ?? "NOW"}</text>
           </g>
         );
@@ -57,7 +56,7 @@ export function Strip({ values, color = "#03030f" }: { values: number[]; color?:
     <svg viewBox={`0 0 ${values.length * 6} 18`} className="h-[18px] w-full max-w-[180px]" aria-hidden>
       {values.map((v, i) => {
         const h = v ? 6 + (v / max) * 12 : 18;
-        return <rect key={i} x={i * 6} y={18 - h} width="3.4" height={h} rx="1" fill={v ? color : "#e1e3e7"} />;
+        return <rect key={i} className="bar-grow" style={{ ["--d" as string]: `${0.3 + i * 0.02}s` }} x={i * 6} y={18 - h} width="3.4" height={h} rx="1" fill={v ? color : "#e1e3e7"} />;
       })}
     </svg>
   );
@@ -74,17 +73,8 @@ export function Pill({ tone, children }: { tone: "ok" | "off" | "you" | "warn"; 
   return <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ${cls}`}><span className={`h-1.5 w-1.5 rounded-full ${dot}`} />{children}</span>;
 }
 
-export function RangeTabs({ range }: { range: string }) {
-  const tabs: [string, string][] = [["today", "Today"], ["7d", "7 days"], ["30d", "30 days"]];
-  return (
-    <div className="inline-flex rounded-full bg-[#e9ebee] p-1">
-      {tabs.map(([k, label]) => (
-        <Link key={k} href={k === "today" ? "/admin" : `/admin?range=${k}`} scroll={false} className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${range === k ? "bg-bg shadow-[0_1px_3px_rgba(3,3,15,.12)]" : "text-muted hover:text-fg"}`}>{label}</Link>
-      ))}
-    </div>
-  );
-}
+export { default as RangeTabs } from "./RangeTabs";
 
-export function Card({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return <section className={`min-w-0 rounded-[22px] bg-bg p-5 shadow-[0_1px_2px_rgba(3,3,15,.04),0_14px_34px_-18px_rgba(3,3,15,.18)] md:p-6 ${className}`}>{children}</section>;
+export function Card({ children, className = "", delay = 0 }: { children: React.ReactNode; className?: string; delay?: number }) {
+  return <section style={{ ["--d" as string]: `${delay}s` }} className={`soft-in min-w-0 rounded-[22px] bg-bg p-5 shadow-[0_1px_2px_rgba(3,3,15,.04),0_14px_34px_-18px_rgba(3,3,15,.18)] md:p-6 ${className}`}>{children}</section>;
 }

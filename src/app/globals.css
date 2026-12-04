@@ -159,3 +159,27 @@ html.lenis, html.lenis body { height: auto; }
   #proposal { position: absolute; inset: 0; background: #fff; color: #03030f; }
   @page { margin: 16mm; }
 }
+
+/* ---------- Admin dashboard motion: soft, springy, calm ---------- */
+@keyframes softIn { from { opacity: 0; transform: translate3d(0, 14px, 0) scale(.985); filter: blur(6px); } to { opacity: 1; transform: none; filter: blur(0); } }
+@keyframes dotPop { 0% { opacity: 0; transform: scale(.2); } 70% { opacity: 1; transform: scale(1.12); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes barGrow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes nowPulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+@keyframes drawLine { from { stroke-dashoffset: 400; } to { stroke-dashoffset: 0; } }
+.soft-in { animation: softIn .8s cubic-bezier(.16, 1, .3, 1) both; animation-delay: var(--d, 0s); }
+.admin-shell section { transition: transform .5s cubic-bezier(.16, 1, .3, 1), box-shadow .5s cubic-bezier(.16, 1, .3, 1); }
+@media (hover: hover) {
+  .admin-shell section:hover { transform: translateY(-2px); box-shadow: 0 1px 2px rgba(3,3,15,.05), 0 24px 48px -22px rgba(3,3,15,.25); }
+  .lift { transition: transform .45s cubic-bezier(.16, 1, .3, 1), box-shadow .45s cubic-bezier(.16, 1, .3, 1), border-color .3s; }
+  .lift:hover { transform: translateY(-2px); box-shadow: 0 16px 32px -18px rgba(3,3,15,.3); border-color: rgba(38,160,248,.45); }
+}
+.admin-shell a, .admin-shell button { transition: background-color .35s cubic-bezier(.16,1,.3,1), color .35s, box-shadow .35s, transform .35s cubic-bezier(.16,1,.3,1), border-color .35s; }
+.admin-shell a:active, .admin-shell button:active { transform: scale(.96); }
+.dot-pop { transform-box: fill-box; transform-origin: center; animation: dotPop .55s cubic-bezier(.34, 1.56, .64, 1) both; animation-delay: var(--d, 0s); }
+.bar-grow { transform-box: fill-box; transform-origin: bottom; animation: barGrow .7s cubic-bezier(.16, 1, .3, 1) both; animation-delay: var(--d, 0s); }
+.now-pulse { animation: nowPulse 1.8s ease-in-out infinite; }
+.draw-line { stroke-dasharray: 3 4; }
+@media (prefers-reduced-motion: reduce) {
+  .soft-in, .dot-pop, .bar-grow, .now-pulse { animation: none !important; opacity: 1 !important; transform: none !important; filter: none !important; }
+  .admin-shell section:hover, .lift:hover { transform: none; }
+}

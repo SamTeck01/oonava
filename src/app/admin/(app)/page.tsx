@@ -10,6 +10,7 @@ import { teamDbEnabled } from "@/lib/admin/db";
 import { getUser } from "@/lib/admin/team";
 import TaskList from "@/components/admin/TaskList";
 import { Card, DotChart, Strip, Pill, RangeTabs, mono, type Bucket } from "@/components/admin/Overview";
+import CountUp from "@/components/admin/CountUp";
 import { env } from "@/lib/automation/env";
 
 export const metadata = { title: "Today" };
@@ -105,7 +106,7 @@ export default async function Today({ searchParams }: { searchParams: Promise<{ 
       {profile && !profile.personal_email && <Link href="/admin/account" className="block rounded-xl bg-[#fff2d6] p-3 text-sm text-[#7a4b00]">Add your <b>personal email</b> under My account so you get approvals, tasks and alerts →</Link>}
       {denied && <p className="rounded-xl bg-[#fff2d6] p-3 text-sm text-[#7a4b00]">You don&apos;t have access to that page. Ask an admin if you need it.</p>}
 
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="soft-in flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className={mono}>Oonava / Today</p>
           <h1 className="mt-1 text-3xl font-semibold tracking-tight md:text-4xl">Overview</h1>
@@ -118,7 +119,7 @@ export default async function Today({ searchParams }: { searchParams: Promise<{ 
       </div>
 
       {(admin || sales) && (
-        <Card>
+        <Card key={range} delay={0.08}>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-4">
               <p className="font-semibold">Leads {periodWord}</p>
@@ -129,7 +130,7 @@ export default async function Today({ searchParams }: { searchParams: Promise<{ 
           <div className="mt-4 grid gap-6 md:grid-cols-[200px_1fr]">
             <div className="space-y-4">
               <div>
-                <p className="text-6xl font-light tracking-tight tabular-nums">{inRange.length}</p>
+                <p className="text-6xl font-light tracking-tight tabular-nums"><CountUp key={range} value={inRange.length} /></p>
                 <p className="mt-2 text-sm text-muted"><span className={`mr-1.5 rounded-full px-2 py-0.5 text-xs font-semibold ${delta >= 0 ? "bg-[#dff0ff] text-[#0b5a9c]" : "bg-surface text-muted"}`}>{delta >= 0 ? "+" : ""}{delta}</span>vs previous period</p>
               </div>
               <dl className="space-y-2 text-sm">
@@ -151,7 +152,7 @@ export default async function Today({ searchParams }: { searchParams: Promise<{ 
 
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[1.45fr_1fr] [&>*]:min-w-0">
         {admin ? (
-          <Card>
+          <Card delay={0.18}>
             <div className="mb-4 flex items-center justify-between gap-3"><p className="font-semibold">Automations</p><Link href="/admin/automation" className="rounded-full border border-dashed border-line px-3 py-1.5 text-sm font-medium hover:border-fg">All {autos.length} →</Link></div>
             <div className={`${mono} hidden grid-cols-[1fr_180px_120px] gap-4 border-b border-line pb-2 sm:grid`}><span>Automation</span><span>Last 24 hours</span><span className="text-right">Status</span></div>
             <ul className="divide-y divide-line">
@@ -172,12 +173,12 @@ export default async function Today({ searchParams }: { searchParams: Promise<{ 
         )}
 
         {sales ? (
-          <Card>
+          <Card delay={0.26}>
             <div className="mb-4 flex items-center justify-between gap-3"><p className="font-semibold">Needs you <span className="ml-1 rounded-full bg-[#dff0ff] px-2 py-0.5 text-xs text-[#0b5a9c]">{actions.length}</span></p><Link href="/admin/leads" className="rounded-full border border-dashed border-line px-3 py-1.5 text-sm font-medium hover:border-fg">Open queue →</Link></div>
             {actions.length === 0 ? <p className="text-sm text-muted">All caught up.</p> : (
               <ul className="space-y-3">
                 {actions.slice(0, 5).map((t, i) => (
-                  <li key={t.lead.id} className={`rounded-2xl border p-3.5 ${i === 0 ? "border-fg/15 shadow-[0_8px_24px_-14px_rgba(3,3,15,.35)]" : "border-line"}`}>
+                  <li key={t.lead.id} style={{ ["--d" as string]: `${0.35 + i * 0.07}s` }} className={`soft-in lift rounded-2xl border p-3.5 ${i === 0 ? "border-fg/15 shadow-[0_8px_24px_-14px_rgba(3,3,15,.35)]" : "border-line"}`}>
                     <div className="flex items-center justify-between gap-2"><span className={`${mono} inline-flex items-center gap-1.5`}><span className={`h-1.5 w-1.5 rounded-full ${t.urgent ? "bg-[#c8322f]" : "bg-[#b5b9bf]"}`} />{t.lead.status}</span><span className="font-mono text-[11px] text-muted">{ago(t.lead.lastContacted || t.lead.created)}</span></div>
                     <p className="mt-1.5 flex flex-wrap items-center gap-2 font-semibold">{t.lead.name}<ScoreBadge score={t.lead.score} /><SampleTag show={t.lead.id.startsWith("demo_")} /></p>
                     <p className="truncate text-sm text-muted">{t.lead.company ? `${t.lead.company} · ` : ""}{t.why}</p>

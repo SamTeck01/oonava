@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 export default async function AdminLayout({ children }: { children: ReactNode }) {
   const u = await requireUser();
   return (
-    <div className="min-h-dvh bg-[#eceef1] lg:flex">
+    <div className="admin-shell min-h-dvh bg-[#eceef1] lg:flex">
       <AdminNav user={{ name: u.name, title: u.title, permissions: u.permissions }} />
       <div className="min-w-0 flex-1 pb-24 lg:pb-0">
         {(!teamDbEnabled() || isDemo()) && (
